@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <title>Beam Lab help</title>
+    <meta
+      name="description"
+      content="How to use Beam Lab: supports, loads, sections, moving loads, checks, hand calculations and reports."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <script src="/theme.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <strong>Beam Lab help</strong><a href="/">Open Beam Lab</a
+      ><a href="https://github.com/Triya-Labs/BeamLab/issues/new?template=bug_report.yml">Report a bug</a
+      ><a href="https://www.openengtools.com">Home</a>
+    </header>
+    <div class="layout">
+      <nav aria-label="Contents">
+        <a href="#start">Your first beam</a><a href="#beam">Section and material</a
+        ><a href="#loads">Supports and loads</a><a href="#results">Reading the diagrams</a
+        ><a href="#moving">Moving loads</a><a href="#checks">Strength and deflection checks</a
+        ><a href="#hand">Hand calculation</a><a href="#report">Report and files</a
+        ><a href="#keys">Units and shortcuts</a><a href="#install">Install and work offline</a
+        ><a href="#limits">What it does not cover</a><a href="#about">About</a>
+      </nav>
+      <main>
+        <h1>Design a beam in your browser</h1>
+        <p>
+          Place supports and loads on a beam. Beam Lab works out the reactions, shear, moment and deflection,
+          checks the strength, and shows the calculation.
+        </p>
+        <section id="start">
+          <h2>Your first beam</h2>
+          <p>
+            Beam Lab opens with a sample beam. Change it, or choose <b>File, New beam</b> to start empty, or
+            <b>Examples</b> for twelve ready-made beams.
+          </p>
+          <ol>
+            <li>Type the <b>total length</b> on the left.</li>
+            <li>
+              Click a support above the beam, then click where it goes. You can also drag it straight onto the
+              beam.
+            </li>
+            <li>
+              Do the same with a load. For a distributed load, click to fill a whole span, or drag from one
+              end to the other.
+            </li>
+            <li>Read the result in the band under the beam. It updates while you edit.</li>
+          </ol>
+          <figure>
+            <img
+              src="/help/overview.webp"
+              width="1280"
+              height="860"
+              alt="Beam Lab with the sample beam: model on the left, beam in the middle, results below"
+              loading="lazy"
+            />
+            <figcaption>
+              The model is on the left, the beam and its reactions in the middle, and the results below. The
+              band shows whether the beam passes and its largest moment, shear and deflection.
+            </figcaption>
+          </figure>
+        </section>
+        <section id="beam">
+          <h2>Section and material</h2>
+          <p>
+            Click the section under <b>Section and material</b>, then <b>Change section</b>. There are three
+            ways to get one:
+          </p>
+          <ul>
+            <li><b>Catalogue:</b> 4,923 rolled sections from twelve countries. Search by name.</li>
+            <li><b>Standard shapes:</b> type the dimensions of an I, box, pipe, channel, angle and more.</li>
+            <li><b>Draw your own:</b> sketch the outline, or open a DXF file.</li>
+          </ul>
+          <figure>
+            <img
+              src="/help/section.webp"
+              width="1280"
+              height="860"
+              alt="The section window with the catalogue and the properties of the chosen section"
+              loading="lazy"
+            />
+            <figcaption>
+              Pick a row to see its outline and properties before you use it. A yellow square marks a row
+              whose catalogue values disagree with its dimensions.
+            </figcaption>
+          </figure>
+          <h3>More than one section</h3>
+          <p>
+            <b>Split</b> cuts the beam in two at the cut line, so each part can have its own section.
+            <b>Taper to…</b> changes the section gradually along a part. Both sections need the same shape.
+          </p>
+        </section>
+        <section id="loads">
+          <h2>Supports and loads</h2>
+          <p>
+            Click an item on the beam or in the list to edit it. Drag its yellow handles to move it or change
+            its size.
+          </p>
+          <table>
+            <tr>
+              <td>One-way support</td>
+              <td>
+                Pushes up only. If the load would pull the beam off it, the beam lifts and the support is
+                released.
+              </td>
+            </tr>
+            <tr>
+              <td>Settlement</td>
+              <td>Moves a support down by the distance you type.</td>
+            </tr>
+            <tr>
+              <td>Hinge</td>
+              <td>Joins two parts of the beam without passing moment.</td>
+            </tr>
+            <tr>
+              <td>Elastic foundation</td>
+              <td>Supports a stretch of beam on springs, such as soil.</td>
+            </tr>
+            <tr>
+              <td>Load case</td>
+              <td>Dead, live, wind and so on. Load combinations multiply each case by a factor.</td>
+            </tr>
+          </table>
+          <p>
+            A load drawn faint has no factor in the combination on screen, so it does not count there. Beam
+            Lab warns you when a load is in no combination at all.
+          </p>
+        </section>
+        <section id="results">
+          <h2>Reading the diagrams</h2>
+          <p>
+            The <b>Diagrams</b> tab shows shear, moment and deflection along the beam. Drag the cut line on
+            the beam, or type a position, to read values there. Upward reactions and sagging moments are
+            positive.
+          </p>
+          <h3>Section cut</h3>
+          <p>
+            The <b>Section cut</b> tab shows the part of the beam left of the cut, the stress over its depth,
+            and Mohr’s circle at the height you choose.
+          </p>
+          <figure>
+            <img
+              src="/help/section-cut.webp"
+              width="1280"
+              height="860"
+              alt="The section cut tab with free body, stress distribution and Mohr circle"
+              loading="lazy"
+            />
+            <figcaption>
+              Everything to the left of the cut must balance. Drag up or down on the stress plot to choose a
+              fibre.
+            </figcaption>
+          </figure>
+        </section>
+        <section id="moving">
+          <h2>Moving loads</h2>
+          <p>
+            A load train is a row of axles that rolls along the beam, such as a crane, a trolley or a truck.
+          </p>
+          <ol>
+            <li>
+              Open the <b>Moving load</b> tab and choose a preset, or type your own axle distances and loads.
+            </li>
+            <li>
+              Press <b>Roll the load</b>, or drag the slider. The reactions, shear, moment and deflection
+              follow the axles.
+            </li>
+            <li>Press <b>Show</b> beside a worst case to put the train where it causes that value.</li>
+          </ol>
+          <figure>
+            <img
+              src="/help/moving.webp"
+              width="1280"
+              height="860"
+              alt="A two-wheel trolley on the beam with shear and moment envelopes"
+              loading="lazy"
+            />
+            <figcaption>
+              The solid line is the train where it stands now. The dashed lines are the highest and lowest
+              value over all positions.
+            </figcaption>
+          </figure>
+          <p>
+            The train counts as live load. The checks use its worst positions in every combination, so the
+            result does not depend on where you leave it. Beam Lab adds no impact factor: include it in the
+            axle loads.
+          </p>
+        </section>
+        <section id="checks">
+          <h2>Strength and deflection checks</h2>
+          <p>
+            The <b>Checks</b> tab compares the beam with its limits. Choose the method on the right: allowable
+            stress with your own factors, AISC 360-16 (ASD or LRFD), or IS 800:2007. Open a row to see the
+            working.
+          </p>
+          <figure>
+            <img
+              src="/help/checks.webp"
+              width="1280"
+              height="860"
+              alt="The checks tab with a bar for each check and the options on the right"
+              loading="lazy"
+            />
+            <figcaption>
+              Each bar shows how much of the limit is used. The mark on the bar is 100%.
+            </figcaption>
+          </figure>
+          <p>
+            AISC LRFD and IS 800 need factored loads, so choosing one adds the usual combinations. Edit them
+            under <b>Load combinations</b>.
+          </p>
+          <p>
+            <b>Find sections</b>, further down the tab, tries the catalogue from light to heavy and lists the
+            lightest sections that pass.
+          </p>
+        </section>
+        <section id="hand">
+          <h2>Hand calculation</h2>
+          <p>
+            The <b>Hand calculation</b> tab solves the same beam step by step, by equilibrium or the force
+            method, and compares the answer with the solver. <b>Copy as LaTeX</b> takes it to your own
+            document.
+          </p>
+          <figure>
+            <img
+              src="/help/hand.webp"
+              width="1280"
+              height="860"
+              alt="Worked hand calculation with equations"
+              loading="lazy"
+            />
+            <figcaption>The working follows your beam, with your numbers in every equation.</figcaption>
+          </figure>
+        </section>
+        <section id="report">
+          <h2>Report and files</h2>
+          <p>
+            The <b>Report</b> tab previews an A4 report. Fill in the title block, choose the parts to include,
+            then press <b>Download PDF</b>.
+          </p>
+          <figure>
+            <img
+              src="/help/report.webp"
+              width="1280"
+              height="860"
+              alt="The report tab with a preview of the first page"
+              loading="lazy"
+            />
+            <figcaption>The preview matches the PDF.</figcaption>
+          </figure>
+          <table>
+            <tr>
+              <td>Save project</td>
+              <td>
+                Downloads the beam as a file. Open it again with <b>File, Open</b>, or drop it on the page.
+              </td>
+            </tr>
+            <tr>
+              <td>Results as CSV</td>
+              <td>Reactions and values along the beam for a spreadsheet.</td>
+            </tr>
+            <tr>
+              <td>Diagrams as SVG or PNG</td>
+              <td>The beam and diagrams as a picture.</td>
+            </tr>
+          </table>
+          <p>
+            Beam Lab also remembers the last beam in this browser. Clearing the browser’s data removes it, so
+            save the projects you need.
+          </p>
+        </section>
+        <section id="keys">
+          <h2>Units and shortcuts</h2>
+          <p>
+            Choose the units at the top (on a phone, in the <b>File</b> menu). Every number field also takes
+            sums and other units, such as <b>3*1.5</b>, <b>12 ft</b> or <b>250 mm</b>.
+          </p>
+          <table>
+            <tr>
+              <td>Click a span dimension</td>
+              <td>Type a new span length</td>
+            </tr>
+            <tr>
+              <td>Drag a field label sideways</td>
+              <td>Change the value step by step</td>
+            </tr>
+            <tr>
+              <td>Hold Shift while placing</td>
+              <td>Keep the tool for the next item</td>
+            </tr>
+            <tr>
+              <td>Arrow keys</td>
+              <td>Nudge the selected item</td>
+            </tr>
+            <tr>
+              <td>Delete</td>
+              <td>Remove the selected item</td>
+            </tr>
+            <tr>
+              <td>Ctrl Z, Ctrl Y</td>
+              <td>Undo, redo</td>
+            </tr>
+            <tr>
+              <td>Ctrl S, Ctrl O</td>
+              <td>Save, open a project</td>
+            </tr>
+          </table>
+        </section>
+        <section id="install">
+          <h2>Install and work offline</h2>
+          <p>After the first visit Beam Lab works without a connection. To install it like an app:</p>
+          <ul>
+            <li><b>Chrome or Edge on a computer:</b> press the install icon in the address bar.</li>
+            <li>
+              <b>Android:</b> open the browser menu and choose <b>Add to Home screen</b> or
+              <b>Install app</b>.
+            </li>
+            <li><b>iPhone or iPad:</b> in Safari press Share, then <b>Add to Home Screen</b>.</li>
+          </ul>
+          <p>When a new version is ready, a message offers to reload. Your beam stays as it is.</p>
+        </section>
+        <section id="limits">
+          <h2>What it does not cover</h2>
+          <p>Beam Lab uses linear elastic theory for small deflections, in one plane. It does not cover:</p>
+          <ul>
+            <li>torsion, or bending about two axes at once</li>
+            <li>second-order (P–Δ) effects and plastic redistribution</li>
+            <li>the reduced moment capacity of IS 800 where shear is high</li>
+            <li>slender or non-compact webs beyond a simplified rule, and web stiffeners</li>
+            <li>lateral buckling of shapes other than I, channel and rectangle (a warning tells you)</li>
+            <li>connections and fatigue</li>
+          </ul>
+          <p>The catalogue comes from a legacy data set. Confirm its values against the current standard.</p>
+          <p class="note">
+            Beam Lab is a design aid. A qualified engineer must review the results before use.
+          </p>
+        </section>
+        <section id="about">
+          <h2>About</h2>
+          <p>
+            Beam Lab is a free, open-source beam calculator for engineers and students. It runs in your
+            browser, and your projects stay on your device.
+          </p>
+          <table>
+            <tr>
+              <td>Version</td>
+              <td data-version></td>
+            </tr>
+            <tr>
+              <td>License</td>
+              <td><a href="https://github.com/Triya-Labs/BeamLab/blob/main/LICENSE">MIT</a></td>
+            </tr>
+            <tr>
+              <td>Source code</td>
+              <td><a href="https://github.com/Triya-Labs/BeamLab">github.com/Triya-Labs/BeamLab</a></td>
+            </tr>
+            <tr>
+              <td>Problems and ideas</td>
+              <td>
+                <a href="https://github.com/Triya-Labs/BeamLab/issues/new?template=bug_report.yml"
+                  >Report a bug on GitHub</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td>More tools</td>
+              <td><a href="https://www.openengtools.com">openengtools.com</a></td>
+            </tr>
+          </table>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/src/help.ts"></script>
+  </body>
+</html>
