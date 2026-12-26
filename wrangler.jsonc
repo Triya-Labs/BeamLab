@@ -1,7 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // Static site on Cloudflare Workers: no server code, only the files in dist
-  "name": "beam-lab",
+  "name": "beamlab",
+  // Runs before every deploy, so Cloudflare needs no build command of its own
+  "build": { "command": "npm run build" },
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",

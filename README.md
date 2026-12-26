@@ -26,7 +26,7 @@ npm run dev
 
 ## Deploy to Cloudflare
 
-The app is a static site served by Cloudflare Workers. `wrangler.jsonc` names the Worker `beam-lab`, and `public/_headers` sets the caching and security headers. There are no secrets or server code.
+The app is a static site served by Cloudflare Workers. `wrangler.jsonc` names the Worker `beamlab` and builds the app before each deploy, and `public/_headers` sets the caching and security headers. There are no secrets or server code.
 
 **From your computer**
 
@@ -38,8 +38,8 @@ npm run deploy
 **On every push**
 
 1. In the Cloudflare dashboard open **Workers & Pages** and create an application from this repository.
-2. Name it `beam-lab`, the same as in `wrangler.jsonc`.
-3. Set the build command to `npm run build`. Keep the deploy command `npx wrangler deploy`.
+2. Name it `beamlab`, the same as in `wrangler.jsonc`. Cloudflare refuses to build when the names differ.
+3. Keep the deploy command `npx wrangler deploy`. The build command can stay empty.
 
 To use your own domain, add it under the Worker's **Settings**, **Domains & Routes**.
 

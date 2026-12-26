@@ -1,10 +1,16 @@
 import { actions } from '../model';
 import { determinacy } from './determinacy';
 import { factor, prepare, restrain } from './stiffness';
+import { snapModel } from './snap';
 import { clone } from '../util';
 
 /** Lowest natural frequencies by inverse iteration with a consistent mass matrix. */
 export function modes(m, count = 4, loadMass = false, fac = null) {
+  const snapped = snapModel(m);
+  if (snapped.clash) {
+    return null;
+  }
+  m = snapped.m;
   const lin = clone(m);
   const det = determinacy(m);
   if (!det.stable) {

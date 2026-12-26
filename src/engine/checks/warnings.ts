@@ -5,6 +5,7 @@ import { CASES, propsAt, supName } from '../model';
 import { secProps } from '../section/properties';
 import { elementM, evalAt } from '../solver/results';
 import { hasTrain, placeText } from '../solver/moving';
+import { proof } from '../solver/proof';
 import { spans } from '../spans';
 import type { BeamModel, LoadCase, Run } from '../types';
 import { lerp } from '../util';
@@ -62,6 +63,14 @@ export function warnings(m: BeamModel, runs: Run[], ck?: ReturnType<typeof check
   }
   if (!ok.length) {
     return o;
+  }
+  const off = ok.find((r) => proof(r.R).some((p) => !p.ok));
+  if (off) {
+    add(
+      'stop',
+      'The result fails its own check',
+      `Forces, moments or energy do not balance in ${runName(off)}, so do not use these results. Look for loads, supports or sections that are very close together or very different in stiffness.`,
+    );
   }
   let th = null;
   let dl = null;

@@ -1,5 +1,6 @@
 import { INF, isPoint, propsAt, spec } from '../model';
 import type { BeamModel } from '../types';
+import { MERGE } from './snap';
 
 export const GAUSS4 = [
   [-0.8611363115940526, 0.3478548451374538],
@@ -12,7 +13,7 @@ export const BANDWIDTH = 4;
 
 function mesh(m, n, extra = []) {
   const L = m.L;
-  const k = [0, L, ...extra];
+  const k = [0, L];
   for (const s of m.sups) {
     k.push(s.x);
     if (s.type === 'found') {
@@ -27,6 +28,12 @@ function mesh(m, n, extra = []) {
   }
   for (const s of m.segs) {
     k.push(s.to);
+  }
+  // extra stations are only wanted for reading results, so they give way to real points
+  for (const x of extra) {
+    if (!k.some((a) => Math.abs(a - x) < L * MERGE)) {
+      k.push(x);
+    }
   }
   const e = k
     .filter((x) => x >= 0 && x <= L)

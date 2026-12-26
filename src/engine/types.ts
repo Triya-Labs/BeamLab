@@ -139,7 +139,7 @@ export interface Peak {
 export interface Solution {
   ok: boolean;
   err?: string;
-  code?: 'section' | 'length' | 'mechanism' | 'singular' | 'axial' | 'contact';
+  code?: 'section' | 'length' | 'mechanism' | 'singular' | 'axial' | 'contact' | 'spacing';
   det?: any;
   m?: BeamModel;
   xs?: number[];
