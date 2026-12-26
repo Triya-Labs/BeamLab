@@ -34,10 +34,16 @@ export const ROW = {
   withdrawn: 64,
 };
 
-/** The reference a checked catalogue row was compared with. */
-export function checkedAgainst(reg: number, fam: number) {
+/** The reference that a checked catalogue row was compared with. */
+function checkedAgainst(name: string, reg: number, fam: number) {
   const code = REGION[reg][1];
-  if (fam === 6) {
+  if (name.endsWith('-CF')) {
+    return 'EN 10219-2:2006';
+  }
+  if (name.endsWith('-HF') || (code === 'EU' && fam === 5)) {
+    return 'EN 10210-2:2006';
+  }
+  if (fam === 6 && !name.startsWith('HSS')) {
     return 'ASME B36.10M sizes';
   }
   if (code === 'IN') {
@@ -46,13 +52,13 @@ export function checkedAgainst(reg: number, fam: number) {
   if (code === 'US' || code === 'MX') {
     return 'AISC Shapes Database v16.0';
   }
-  return fam === 3 ? 'EN 10056-1:2017' : fam === 5 ? 'EN 10210-2:2006' : 'EN 10365:2017';
+  return fam === 3 ? 'EN 10056-1:2017' : 'EN 10365:2017';
 }
 
 /** One sentence on how far the values of a catalogue section have been confirmed. */
-export function catalogueStatus(c: { reg: number; fam: number; fl: number }) {
+export function catalogueStatus(c: { fl: number; std?: string }) {
   if (c.fl & ROW.checked) {
-    return `Values checked against ${checkedAgainst(c.reg, c.fam)}.`;
+    return `Values checked against ${c.std || 'a current standard'}.`;
   }
   if (c.fl & ROW.withdrawn) {
     return 'Not in AISC Shapes Database v16.0, so it may no longer be rolled. Check availability and values with the mill.';
@@ -126,6 +132,7 @@ export function fromRow(r): Section {
       J: J ? J * 1e4 : null,
       Cw: Cw ? Cw * 1e6 : null,
       fl,
+      std: fl & ROW.checked ? checkedAgainst(name, reg, fam) : undefined,
     },
   };
 }

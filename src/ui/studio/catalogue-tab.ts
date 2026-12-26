@@ -23,7 +23,7 @@ const cellValue = (r, c) => (c === 3 ? r[3][0] : r[c]);
 export async function drawCatalogue() {
   const n = $('ct-n');
   if (!rows) {
-    n.textContent = 'Loading 4,923 sections';
+    n.textContent = 'Loading sections';
     try {
       await catalogue();
     } catch {

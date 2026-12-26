@@ -1,10 +1,10 @@
 # Section catalogue
 
-`public/data/sections.json` holds 4,923 sections. They were compared with current reference tables on 26 December 2026. The app shows the result for each section.
+`public/data/sections.json` holds 6,663 sections. They were compared with current reference tables on 26 December 2026. The app shows the result for each section.
 
 | Result                                               | Sections |
 | ---------------------------------------------------- | -------: |
-| Checked: values taken from the reference table below |    2,292 |
+| Checked: values taken from the reference table below |    4,032 |
 | Not in AISC Shapes Database v16.0                    |      104 |
 | Not confirmed: no current table could be read        |    2,527 |
 
@@ -12,16 +12,16 @@
 
 ## References used
 
-| Sections                                                       | Reference                                                                                                                                      |
-| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| United States: W, M, S, HP, C, MC, WT, MT, ST, L, 2L, HSS      | AISC Shapes Database v16.0, read from the open-source package [steelpy](https://pypi.org/project/steelpy/) 1.1.1                               |
-| Mexico: IR, IE, C, TR, LI, LD                                  | The same AISC tables, matched by size and mass                                                                                                 |
-| Europe and Germany: IPE, HEA, HEB, HEM                         | EN 10365, read from [Eurocode Applied](https://eurocodeapplied.com/design/en1993/ipe-hea-heb-hem-design-properties)                            |
-| United Kingdom and South Africa: UB, UC and tees cut from them | EN 10365:2017, read from the [SCI and BCSA Blue Book](https://www.steelforlifebluebook.co.uk/)                                                 |
-| Equal and unequal angles, EN sizes                             | EN 10056-1:2017, Blue Book                                                                                                                     |
-| Europe: square hollow sections                                 | EN 10210-2:2006, Blue Book                                                                                                                     |
-| India: beams, channels and angles                              | IS 808:2021, read from a [transcription](https://speakarch.com/tools/steel-section-properties/). The standard itself was not read.             |
-| Pipes named STD and XS                                         | Sizes from the AISC table, properties calculated. These use the full nominal wall. AISC design tables use a wall about 7% thinner (0.93 times) |
+| Sections                                                                                             | Reference                                                                                                                                      |
+| ---------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| United States: W, M, S, HP, C, MC, WT, MT, ST, L, 2L, HSS                                            | AISC Shapes Database v16.0, read from the open-source package [steelpy](https://pypi.org/project/steelpy/) 1.1.1                               |
+| Mexico: IR, IE, C, TR, LI, LD                                                                        | The same AISC tables, matched by size and mass                                                                                                 |
+| Europe and Germany: IPE, HEA, HEB, HEM                                                               | EN 10365, read from [Eurocode Applied](https://eurocodeapplied.com/design/en1993/ipe-hea-heb-hem-design-properties)                            |
+| United Kingdom and South Africa: UB, UC, UBP, PFC, and South African tees cut from UB and UC         | EN 10365:2017, read from the [SCI and BCSA Blue Book](https://www.steelforlifebluebook.co.uk/)                                                 |
+| Equal and unequal angles, EN sizes                                                                   | EN 10056-1:2017, Blue Book                                                                                                                     |
+| United Kingdom and Europe: hollow sections, names ending in -HF are hot finished and -CF cold formed | EN 10210-2:2006 and EN 10219-2:2006, Blue Book. The 2019 editions replaced these                                                               |
+| India: beams, channels and angles                                                                    | IS 808:2021, read from a [transcription](https://speakarch.com/tools/steel-section-properties/). The standard itself was not read.             |
+| Pipes named STD and XS                                                                               | Sizes from the AISC table, properties calculated. These use the full nominal wall. AISC design tables use a wall about 7% thinner (0.93 times) |
 
 ## Not confirmed
 
@@ -29,6 +29,26 @@
 - India: ISHB, most of ISLB, most of ISJC and the tees. The transcription does not list them, which does not prove that they were withdrawn.
 - European IPE and HE variants outside the main series, UPN and UAP channels, DIN I sections and tees, and older UK and South African channels.
 - Mexican hollow sections. They appear to use the full nominal wall, so they may be about 7% stronger than tubes designed to AISC rules.
+
+## Standards to get next
+
+Editions were looked up on 26 December 2026. Confirm the edition before buying.
+
+| Region      | Standard                                                            | Covers                                               |
+| ----------- | ------------------------------------------------------------------- | ---------------------------------------------------- |
+| India       | IS 808:2021, tables 3 and 4, and the heavy, light and junior tables | NPB, WPB, and ISHB, ISLB and ISJC if they are listed |
+| India       | IS 4923:2017                                                        | Square and rectangular tubes                         |
+| India       | IS 1161:2014                                                        | Round tubes                                          |
+| Japan       | JIS G 3192:2024                                                     | H, I, channels and angles                            |
+| Japan       | JIS G 3466:2025, JIS G 3444:2025                                    | Square, rectangular and round tubes                  |
+| South Korea | KS D 3502:2022                                                      | H, I, channels and angles                            |
+| China       | GB/T 11263-2024                                                     | H sections and tees                                  |
+| China       | GB/T 706-2026                                                       | I, channels and angles                               |
+| China       | GB/T 6728-2025                                                      | Cold formed hollow sections                          |
+| Taiwan      | CNS 1490 (2020)                                                     | H, I, channels and angles                            |
+| Australia   | AS/NZS 3679.1:2016, with a mill catalogue for section properties    | UB, UC, PFC and angles                               |
+| Australia   | AS/NZS 1163:2016 with Amendment 1:2017                              | Hollow sections                                      |
+| Europe      | EN 10365:2017, with a mill catalogue for section properties         | UPN, UAP, and the other IPE and HE series            |
 
 ## Recalculated values
 

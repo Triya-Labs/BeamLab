@@ -15,6 +15,10 @@ describe('section catalogue', () => {
     ['IPE300', 3, 10, 628.4, 'EN 10365 Wpl,y'],
     ['HE700B', 3, 6, 256900, 'EN 10365 Iy'],
     ['W12X58', 0, 7, 107 * 2.54 ** 4, 'AISC v16.0 Iy'],
+    ['ISSC200', 5, 6, 5520, 'IS 808:2021 Izz'],
+    ['HSS12X8X1/2', 0, 6, 333 * 2.54 ** 4, 'AISC v16.0 Ix'],
+    ['PFC300X100X46', 11, 6, 8230, 'EN 10365 Iy'],
+    ['SHS40X40X3.2-HF', 11, 6, 10.2, 'EN 10210-2 I'],
     ['C15X50', 0, 13, 492 * 2.54 ** 6, 'AISC v16.0 Cw'],
   ])('%s, region %i, column %i is %d (%s)', (name, reg, col, value) => {
     const r = find(name, reg);
@@ -49,6 +53,9 @@ describe('section catalogue', () => {
 
   it('says how far each section was confirmed', () => {
     expect(catalogueStatus(fromRow(find('ISMB300', 5)).cat)).toBe('Values checked against IS 808:2021.');
+    expect(catalogueStatus(fromRow(find('RHS50X30X2-CF', 11)).cat)).toContain('EN 10219-2');
+    expect(catalogueStatus(fromRow(find('HSS12X8X1/2', 0)).cat)).toContain('AISC');
+    expect(catalogueStatus(fromRow(find('P8_STD', 0)).cat)).toContain('ASME');
     expect(catalogueStatus(fromRow(find('W36X848', 0)).cat)).toContain('Not in AISC');
     expect(catalogueStatus(fromRow(find('ISHB300-1', 5)).cat)).toContain('Not confirmed');
   });
