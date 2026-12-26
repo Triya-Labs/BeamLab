@@ -1,0 +1,149 @@
+/* Help page. Same black on white as the app, with sodium yellow for marks. */
+:root {
+  color-scheme: light;
+  --bg: light-dark(#fff, #151515);
+  --ink: light-dark(#1b1b1b, #f1f1ef);
+  --mute: light-dark(#5d6265, #a9adaf);
+  --line: light-dark(#dcdfe0, #343637);
+  --hot: #ffd21f;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: 24px;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    17px/1.6 'Archivo Variable',
+    Archivo,
+    'Helvetica Neue',
+    Arial,
+    sans-serif;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--hot);
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.top strong {
+  font-size: 19px;
+  margin-right: auto;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 860px);
+  gap: 56px;
+  padding: 32px 24px 80px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+nav {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+}
+nav a {
+  display: block;
+  padding: 5px 0;
+  text-decoration: none;
+  color: var(--mute);
+  font-size: 15.5px;
+}
+nav a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+h1 {
+  font-size: 40px;
+  line-height: 1.1;
+  font-stretch: 112%;
+  margin: 0 0 14px;
+}
+h2 {
+  font-size: 26px;
+  line-height: 1.2;
+  margin: 56px 0 10px;
+}
+h3 {
+  font-size: 18px;
+  margin: 26px 0 4px;
+}
+p,
+li {
+  max-width: 68ch;
+}
+p {
+  margin: 10px 0;
+}
+figure {
+  margin: 20px 0 8px;
+}
+img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+figcaption {
+  font-size: 14.5px;
+  color: var(--mute);
+  margin-top: 7px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 15.5px;
+  margin: 14px 0;
+}
+td,
+th {
+  text-align: left;
+  vertical-align: top;
+  padding: 8px 14px 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+td:first-child {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.note {
+  border-left: 5px solid var(--hot);
+  padding: 2px 0 2px 16px;
+}
+@media (max-width: 860px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 24px 16px 60px;
+  }
+  nav {
+    position: static;
+    columns: 2;
+  }
+  h1 {
+    font-size: 32px;
+  }
+  td:first-child {
+    white-space: normal;
+  }
+}

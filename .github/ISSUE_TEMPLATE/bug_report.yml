@@ -1,0 +1,27 @@
+name: Report a bug
+description: Something in Beam Lab is wrong or does not work
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What went wrong?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: project
+    attributes:
+      label: Project file
+      description: In Beam Lab choose File, Save project, and drag the file here (zip it first). Leave out anything confidential, because issues are public.
+  - type: input
+    id: where
+    attributes:
+      label: Browser and device
+      placeholder: Chrome on Windows 11
+  - type: input
+    id: version
+    attributes:
+      label: Beam Lab version
+      description: Shown under File, About Beam Lab.
+      placeholder: 1.0.0
