@@ -4,6 +4,8 @@
   "name": "beamlab",
   // Runs before every deploy, so Cloudflare needs no build command of its own
   "build": { "command": "npm run build" },
+  // Cloudflare runs `wrangler preview` on pull requests, which needs this block even when it is empty
+  "previews": {},
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./dist",
