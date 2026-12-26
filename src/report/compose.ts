@@ -5,7 +5,7 @@ import { METHODS } from '../engine/checks/capacity';
 import { fmt, num, sig } from '../engine/format';
 import { handcalc } from '../engine/hand/handcalc';
 import { CASES, SUPPORTS, isPoint, secById, supName } from '../engine/model';
-import { REGION } from '../engine/section/catalogue';
+import { REGION, ROW, catalogueStatus } from '../engine/section/catalogue';
 import { secProps } from '../engine/section/properties';
 import { placeText } from '../engine/solver/moving';
 import { proof } from '../engine/solver/proof';
@@ -829,8 +829,11 @@ export function compose() {
         '. Stiffness method with element flexibility integrated along the real section. Sagging moment and upward reactions are positive.',
     );
     inline(
-      'Not covered: torsion, bending about two axes, second-order effects, plastic redistribution, connections, fatigue and stiffeners. Catalogue properties come from a legacy data set and need confirming against the current standard.',
+      'Not covered: torsion, bending about two axes, second-order effects, plastic redistribution, connections, fatigue and stiffeners.',
     );
+    for (const s of m.secs.filter((q) => q.src === 'cat' && !(q.cat.fl & ROW.checked))) {
+      inline(`${s.name}: ${catalogueStatus(s.cat)}`);
+    }
     inline('This report is a design aid. A qualified engineer must review it before use.');
   }
   return addPageFrames(g);

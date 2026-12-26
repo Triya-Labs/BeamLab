@@ -1,5 +1,5 @@
 import { fmt, sig } from '../../engine/format';
-import { FAMILY, REGION } from '../../engine/section/catalogue';
+import { FAMILY, REGION, ROW, catalogueStatus } from '../../engine/section/catalogue';
 import { secProblem, secProps } from '../../engine/section/properties';
 import { esc } from '../../engine/util';
 import { drawSection } from '../../render/section';
@@ -86,7 +86,8 @@ function catalogueNote(s, p) {
       ${REGION[c.reg][0]}, ${FAMILY[c.fam]}. Compared with plain rectangles from the listed dimensions, the
       listed area is ${pc(dA)} and the listed I is ${pc(dI)}.
     </p>
-    ${c.fl & 4 ? '<p style="border-left:0;padding:8px 10px;background:var(--hot);color:#1b1b1b;border-radius:6px;font-size:14px">The listed properties do not fit the listed dimensions. Beam Lab uses the values computed from the dimensions unless you switch. Confirm with the mill standard.</p>' : c.fl & 8 ? '<p class="help">A dimension was missing in the source, so it was worked out from the listed area.</p>' : c.fl & 1 ? '<p class="help">The source catalogue corrected at least one value of this row.</p>' : ''}<button
+    <p class="help">${catalogueStatus(c)}</p>
+    ${c.fl & ROW.conflict ? '<p style="border-left:0;padding:8px 10px;background:var(--hot);color:#1b1b1b;border-radius:6px;font-size:14px">The listed properties do not fit the listed dimensions. Beam Lab uses the values computed from the dimensions unless you switch. Confirm with the mill standard.</p>' : c.fl & ROW.guessed ? '<p class="help">A dimension was missing in the source, so it was worked out from the listed area.</p>' : ''}<button
       class="line"
       data-geo
     >

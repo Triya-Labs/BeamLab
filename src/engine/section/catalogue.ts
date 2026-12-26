@@ -20,6 +20,46 @@ export const REGION = [
   ['United Kingdom', 'UK'],
 ];
 
+/** Bits of the last value in a catalogue row. */
+export const ROW = {
+  /** The listed properties do not fit the listed dimensions. */
+  conflict: 4,
+  /** A dimension was worked out from the listed area. */
+  guessed: 8,
+  /** Values match the standard named by `checkedAgainst`. */
+  checked: 16,
+  /** At least one value was recalculated from the dimensions. */
+  derived: 32,
+  /** Not in the current edition of the standard. */
+  withdrawn: 64,
+};
+
+/** The reference a checked catalogue row was compared with. */
+export function checkedAgainst(reg: number, fam: number) {
+  const code = REGION[reg][1];
+  if (fam === 6) {
+    return 'ASME B36.10M sizes';
+  }
+  if (code === 'IN') {
+    return 'IS 808:2021';
+  }
+  if (code === 'US' || code === 'MX') {
+    return 'AISC Shapes Database v16.0';
+  }
+  return fam === 3 ? 'EN 10056-1:2017' : fam === 5 ? 'EN 10210-2:2006' : 'EN 10365:2017';
+}
+
+/** One sentence on how far the values of a catalogue section have been confirmed. */
+export function catalogueStatus(c: { reg: number; fam: number; fl: number }) {
+  if (c.fl & ROW.checked) {
+    return `Values checked against ${checkedAgainst(c.reg, c.fam)}.`;
+  }
+  if (c.fl & ROW.withdrawn) {
+    return 'Not in AISC Shapes Database v16.0, so it may no longer be rolled. Check availability and values with the mill.';
+  }
+  return `Not confirmed against a current standard${c.fl & ROW.derived ? '. Some values were recalculated from the dimensions' : ''}. Check the values with the mill before use.`;
+}
+
 /** Catalogue row -> project section. */
 export function fromRow(r): Section {
   const [name, reg, fam, dm, mass, A, Ix, Iy, Sx, Sy, Zx, Zy, J, Cw, fl] = r;
@@ -71,7 +111,7 @@ export function fromRow(r): Section {
     shape: sh,
     d,
     rot: 0,
-    geo: !!(fl & 4),
+    geo: !!(fl & ROW.conflict),
     cat: {
       reg,
       fam,

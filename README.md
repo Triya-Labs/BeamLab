@@ -60,7 +60,7 @@ Everything inside the engine is in N, mm, MPa, tonne and °C. Units are converte
 
 ## Limits
 
-Linear elastic theory, small deflections, one plane. Not covered: torsion, bending about two axes, second-order effects, plastic redistribution, the IS 800 moment reduction under high shear, web stiffeners, connections and fatigue. The catalogue comes from a legacy data set and needs confirming against the current standard.
+Linear elastic theory, small deflections, one plane. Not covered: torsion, bending about two axes, second-order effects, plastic redistribution, the IS 800 moment reduction under high shear, web stiffeners, connections and fatigue. See [the catalogue notes](docs/catalogue.md) for which sections were checked against a current standard.
 
 Beam Lab is a design aid. A qualified engineer must review the results before use.
 

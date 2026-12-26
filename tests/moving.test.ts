@@ -115,7 +115,7 @@ describe('checks', () => {
     ]);
     const rolled = check(m, movingRuns(m));
     expect(parked.util).toBeLessThan(0.1);
-    expect(rolled.util).toBeGreaterThan(0.9);
+    expect(rolled.util).toBeGreaterThan(0.8); // 0.87 with ISMB300 from IS 808:2021
     expect(rolled.gov.place).toBeTruthy();
   });
 
