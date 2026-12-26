@@ -2,6 +2,7 @@
    Each check keeps the numbers it used (tex) so the interface and the report can show the working. */
 
 import { sig } from '../format';
+import { secProps } from '../section/properties';
 import { evalAt } from '../solver/results';
 import { tx } from '../tex';
 import { clamp, lerp } from '../util';
@@ -58,13 +59,16 @@ export function localSlenderness(sec, p, E, Fy) {
   if (sec.shape === 'i' || sec.shape === 'channel') {
     const b = sec.shape === 'i' ? d.bf / 2 : d.bf;
     const h = d.d - 2 * Math.max(d.k || 0, d.tf);
+    // case 11: flanges of built-up I sections, with F_L = 0.7Fy
+    const kc = clamp(4 / Math.sqrt(h / d.tw), 0.35, 0.76);
+    const builtUp = sec.shape === 'i' && sec.src !== 'cat';
     o.push(
       {
         part: 'Flange',
         sym: sec.shape === 'i' ? 'b_f/2t_f' : 'b_f/t_f',
         l: b / d.tf,
         lp: 0.38 * q,
-        lr: q,
+        lr: builtUp ? 0.95 * q * Math.sqrt(kc / 0.7) : q,
       },
       {
         part: 'Web',
@@ -107,6 +111,37 @@ export function localSlenderness(sec, p, E, Fy) {
     });
   }
   return o;
+}
+
+/** Limits of IS 800:2007 Table 2 between semi-compact and slender, before the factor ε. */
+const IS_SLENDER = { rolled: 15.7, welded: 13.6, web: 126, box: 42, tube: 146 };
+
+/** What is left of a slender section under IS 800. `S` is the effective elastic modulus (cl. 3.7.2 d: compression
+    flange cut to the semi-compact limit). `f` scales the yield stress to the value at which a slender web or wall
+    is just semi-compact, because the code gives no effective web. */
+function slenderIS(sec, p, Fy, loc) {
+  const d = sec.d;
+  const ep = Math.sqrt(250 / Fy);
+  const scale = (limit, actual) => Math.min(1, (limit / actual) ** 2);
+  if (sec.shape === 'i' || sec.shape === 'channel') {
+    const room = (sec.src === 'cat' ? IS_SLENDER.rolled : IS_SLENDER.welded) * ep * d.tf;
+    const b = Math.min(d.bf, sec.shape === 'i' ? 2 * room : room);
+    let S = p.S;
+    if (b < d.bf) {
+      // a channel has no shape with unequal flanges here, so both flanges are cut
+      const cut =
+        sec.shape === 'i'
+          ? { shape: 'iu', d: { d: d.d, bt: b, tt: d.tf, bb: d.bf, tb: d.tf, tw: d.tw } }
+          : { shape: 'channel', d: { ...d, bf: b } };
+      const full = secProps({ src: 'shape', shape: sec.shape, d, rot: 0 });
+      S *= secProps({ src: 'shape', rot: 0, ...cut }).S / full.S;
+    }
+    return { S, f: scale(IS_SLENDER.web * ep, loc[1].l) };
+  }
+  if (sec.shape === 'pipe' || sec.shape === 'shell') {
+    return { S: p.S, f: scale(IS_SLENDER.tube * ep * ep, loc[0].l) ** 0.5 };
+  }
+  return { S: p.S, f: Math.min(scale(IS_SLENDER.box * ep, loc[0].l), scale(IS_SLENDER.web * ep, loc[1].l)) };
 }
 
 /** Bending capacity as a moment. sg = sign of M (sagging +). */
@@ -175,14 +210,30 @@ export function bendCap(o, sec, p, mat, Lb, Cb, sg) {
       cls = l <= 42 * ep * ep ? 1 : l <= 52 * ep * ep ? 2 : l <= 146 * ep * ep ? 3 : 4;
     } else if (sec.shape === 'rhs' && !p.weak) {
       const l = loc[0].l;
-      cls = l <= 29.3 * ep ? 1 : l <= 33.5 * ep ? 2 : l <= 42 * ep ? 3 : 4;
+      const w = loc[1].l;
+      cls =
+        l <= 29.3 * ep && w <= 84 * ep
+          ? 1
+          : l <= 33.5 * ep && w <= 105 * ep
+            ? 2
+            : l <= 42 * ep && w <= 126 * ep
+              ? 3
+              : 4;
+    } else if (sec.shape === 'box' && !p.weak && (loc[0].l > 42 * ep || loc[1].l > 126 * ep)) {
+      cls = 4;
     } else if (sec.shape === 'rect' || sec.shape === 'round') {
       cls = 1;
     }
-    const bb = cls <= 2 ? 1 : p.S / p.Z;
+    const cut = cls === 4 ? slenderIS(sec, p, Fy, loc) : { S: p.S, f: 1 };
+    const bb = cls <= 2 ? 1 : (cut.S * cut.f) / p.Z;
     const name = ['', 'plastic', 'compact', 'semi-compact', 'slender'][cls];
     let chi = 1;
     tex.push(`\\text{Section class: ${name}},\\quad \\beta_b = ${tx.r(bb)}`);
+    if (cls === 4) {
+      tex.push(
+        `Z_{eff} = ${tx.q(cut.S, 'S')}${cut.f < 1 ? `,\\quad f_{y,red} = ${tx.r(cut.f)}f_y` : ''}\\quad\\text{(slender parts reduced to the semi-compact limit)}`,
+      );
+    }
     if (lt) {
       const Mc = criticalMoment(p, E, G, Lb, 1) * Cb;
       const lam = Math.sqrt((bb * p.Z * Fy) / Mc);
@@ -216,16 +267,27 @@ export function bendCap(o, sec, p, mat, Lb, Cb, sg) {
     const h0 = d.d - d.tf;
     const c = sec.shape === 'i' ? 1 : (h0 / 2) * Math.sqrt(p.Iy / p.Cw);
     const S = p.S;
-    const rts = Math.sqrt(Math.sqrt(p.Iy * p.Cw) / S);
-    const Lp = 1.76 * p.ry * Math.sqrt(E / Fy);
+    const web = loc[1];
+    const f4 = sec.shape === 'i' && web.l > web.lp; // the web is not compact, so F4 replaces F2
+    const aw = ((d.d - 2 * d.tf) * d.tw) / (d.bf * d.tf);
+    const rts = f4 ? d.bf / Math.sqrt(12 * (1 + aw / 6)) : Math.sqrt(Math.sqrt(p.Iy * p.Cw) / S);
+    const Lp = (f4 ? 1.1 * rts : 1.76 * p.ry) * Math.sqrt(E / Fy);
     const a = (p.J * c) / (S * h0);
     const Lr =
       ((1.95 * rts * E) / (0.7 * Fy)) * Math.sqrt(a + Math.sqrt(a * a + 6.76 * ((0.7 * Fy) / E) ** 2));
-    const MP = Fy * p.Z;
+    const over = Mp / My - 1;
+    const MP = f4
+      ? My * (1 + over * clamp((web.lr - web.l) / (web.lr - web.lp), 0, 1)) // R_pc M_yc
+      : Fy * p.Z;
     Mn = MP;
-    ref = 'AISC 360-16 F2';
+    ref = f4 ? 'AISC 360-16 F4' : 'AISC 360-16 F2';
+    if (f4) {
+      state = 'Compression flange yielding, non-compact web';
+    }
     tex.push(
-      `M_p = F_y Z_x = ${tx.q(MP, 'moment')}`,
+      f4
+        ? `R_{pc}M_{yc} = ${tx.q(MP, 'moment')}\\quad\\text{(non-compact web)},\\quad r_t = ${tx.q(rts, 'dim')}`
+        : `M_p = F_y Z_x = ${tx.q(MP, 'moment')}`,
       `L_p = ${tx.q(Lp, 'len')},\\quad L_r = ${tx.q(Lr, 'len')},\\quad L_b = ${tx.q(Lb || 0, 'len')},\\quad C_b = ${tx.r(Cb)}`,
     );
     if (Lb > Lr) {
@@ -330,6 +392,22 @@ export function bendCap(o, sec, p, mat, Lb, Cb, sg) {
   };
 }
 
+/** AISC G2.2 web shear buckling without tension field, k_v = 5. */
+function webShearCv2(l, E, Fy) {
+  const q = Math.sqrt((5 * E) / Fy);
+  return l <= 1.1 * q ? 1 : l <= 1.37 * q ? (1.1 * q) / l : (1.51 * q * q) / l ** 2;
+}
+
+/** IS 800:2007 cl. 8.4.2.2 (a), web stiffened at the supports only: share of the yield shear stress left. */
+function webShearIS(l, E, nu, Fy) {
+  if (l <= 67 * Math.sqrt(250 / Fy)) {
+    return 1;
+  }
+  const crit = (5.35 * Math.PI ** 2 * E) / (12 * (1 - nu * nu) * l * l);
+  const lw = Math.sqrt(Fy / (Math.sqrt(3) * crit));
+  return lw <= 0.8 ? 1 : lw < 1.2 ? 1 - 0.8 * (lw - 0.8) : 1 / lw ** 2;
+}
+
 /** Shear capacity as a force. */
 export function shearCap(o, sec, p, mat) {
   const { E, Fy } = mat;
@@ -355,21 +433,30 @@ export function shearCap(o, sec, p, mat) {
   let ph = 0.9;
   const std = sec.src !== 'draw';
   if (std && !p.weak && (sec.shape === 'i' || sec.shape === 'channel')) {
-    Aw = d.d * d.tw;
+    // IS 800 cl. 8.4.1.1 counts the full depth of a rolled section, but only the web plate of a welded one
+    Aw = (m === 'is800' && sec.src !== 'cat' ? d.d - 2 * d.tf : d.d) * d.tw;
     const h = (d.d - 2 * Math.max(d.k || 0, d.tf)) / d.tw;
     const q = Math.sqrt(E / Fy);
-    if (sec.shape === 'i' && sec.src === 'cat' && h <= 2.24 * q) {
+    if (m === 'is800') {
+      Cv = webShearIS(h, E, mat.nu, Fy);
+    } else if (sec.shape === 'i' && sec.src === 'cat' && h <= 2.24 * q) {
       om = 1.5;
       ph = 1;
     } else if (h > 1.1 * Math.sqrt(5.34) * q) {
       Cv = (1.1 * Math.sqrt(5.34) * q) / h;
     }
     ref = 'G2.1';
-    tex.push(`A_w = d\\,t_w = ${tx.q(Aw, 'area')},\\quad h/t_w = ${tx.r(h)},\\quad C_{v1} = ${tx.r(Cv)}`);
+    tex.push(
+      m === 'is800'
+        ? `A_v = ${tx.q(Aw, 'area')},\\quad d/t_w = ${tx.r(h)},\\quad \\frac{\\tau_b}{f_{yw}/\\sqrt3} = ${tx.r(Cv)}`
+        : `A_w = d\\,t_w = ${tx.q(Aw, 'area')},\\quad h/t_w = ${tx.r(h)},\\quad C_{v1} = ${tx.r(Cv)}`,
+    );
   } else if (std && sec.shape === 'rhs' && !p.weak) {
-    Aw = 2 * (d.h - 3 * d.t) * d.t;
+    const h = d.h / d.t - 3;
+    Aw = 2 * h * d.t * d.t;
+    Cv = m === 'is800' ? webShearIS(h, E, mat.nu, Fy) : webShearCv2(h, E, Fy);
     ref = 'G4';
-    tex.push(`A_w = 2ht = ${tx.q(Aw, 'area')}`);
+    tex.push(`A_w = 2ht = ${tx.q(Aw, 'area')},\\quad h/t = ${tx.r(h)},\\quad C_v = ${tx.r(Cv)}`);
   } else if (std && (sec.shape === 'pipe' || sec.shape === 'shell')) {
     Aw = p.A / 2;
     ref = 'G5';
@@ -377,11 +464,17 @@ export function shearCap(o, sec, p, mat) {
   } else {
     Aw = 1 / p.tk;
     ref = 'peak VQ/Ib';
-    tex.push(`\\frac{Ib}{Q} = ${tx.q(Aw, 'area')}`);
+    if (std && sec.shape === 'box' && !p.weak) {
+      const h = (d.h - 2 * d.tf) / d.tw;
+      Cv = m === 'is800' ? webShearIS(h, E, mat.nu, Fy) : webShearCv2(h, E, Fy);
+    }
+    tex.push(`\\frac{Ib}{Q} = ${tx.q(Aw, 'area')}${Cv < 1 ? `,\\quad C_v = ${tx.r(Cv)}` : ''}`);
   }
   if (m === 'is800') {
     const Vc = (Aw * Cv * Fy) / (Math.sqrt(3) * 1.1);
-    tex.push(`V_d = \\frac{A_v f_{yw}}{\\sqrt3\\,\\gamma_{m0}} = ${tx.q(Vc, 'force')}`);
+    tex.push(
+      `V_d = \\frac{A_v ${Cv < 1 ? '\\tau_b\\sqrt3' : 'f_{yw}'}}{\\sqrt3\\,\\gamma_{m0}} = ${tx.q(Vc, 'force')}`,
+    );
     return {
       Vc,
       tex,
@@ -391,7 +484,7 @@ export function shearCap(o, sec, p, mat) {
   const Vn = 0.6 * Fy * Aw * Cv;
   const Vc = m === 'aiscA' ? Vn / om : ph * Vn;
   tex.push(
-    `V_n = 0.6F_yA_wC_{v1} = ${tx.q(Vn, 'force')}`,
+    `V_n = 0.6F_yA_wC_v = ${tx.q(Vn, 'force')}`,
     m === 'aiscA'
       ? `V_{allow} = V_n/${om} = ${tx.q(Vc, 'force')}`
       : `\\phi V_n = ${ph}V_n = ${tx.q(Vc, 'force')}`,

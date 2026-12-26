@@ -5,7 +5,9 @@ import type { Axle, BeamModel, Combo, Load, Place, Run, Solution } from '../type
 import { fmt } from '../format';
 import { clone } from '../util';
 import { determinacy } from './determinacy';
+import { propsAt } from '../model';
 import { evalAt } from './results';
+import { snapModel } from './snap';
 import { recover, solve } from './solve';
 import { factor, prepare, restrain } from './stiffness';
 
@@ -36,7 +38,11 @@ export function withTrain(m: BeamModel, place: Place): BeamModel {
 
 /** Responses to a unit downward load at each station; `xc` adds values at a cut. */
 export function influence(m: BeamModel, xc?: number, n = 100) {
-  const lin = clone(m);
+  const snapped = snapModel(m);
+  if (snapped.clash) {
+    return null;
+  }
+  const lin = clone(snapped.m);
   lin.loads = [];
   lin.opts.self = false;
   const det = determinacy(m);
@@ -310,34 +316,52 @@ export function combineEnvelope(E: Envelope, base: Solution | null, f = 1): Comb
   return { x: E.x, ...out, worst, R, places: [...places.values()] };
 }
 
-/** Largest span moments: the peak of each stretch of the moment envelope, so each span is covered. */
-function spanPeaks(m: BeamModel, E: Envelope): Place[] {
-  const cuts = [0, ...m.sups.map((s) => s.x), m.L].sort((a, b) => a - b);
-  const found: Place[] = [];
+/** Positions behind the peaks of every stretch between supports and section changes. A stretch with its own
+    section can fail while the largest moment of the span is somewhere stronger, so each one is covered. */
+function stretchPeaks(m: BeamModel, E: Envelope, C: CombinedEnvelope, f: number): Place[] {
+  const cuts = [...new Set([0, ...m.sups.map((s) => s.x), ...m.segs.map((s) => s.to), m.L])].sort(
+    (a, b) => a - b,
+  );
+  const tol = 1e-6 * m.L;
+  const [up, down] = f >= 0 ? (['hiAt', 'loAt'] as const) : (['loAt', 'hiAt'] as const);
+  // moment and shear are compared as stresses, because a taper changes the section inside a stretch
+  const stress = E.x.map((x, i) => {
+    const p = propsAt(m, x, i % 2 ? -1 : 1).p;
+    return { M: 1 / p.S, V: p.tk, v: 1 };
+  });
+  const found = new Set<number>();
   for (let c = 1; c < cuts.length; c++) {
-    for (const k of ['M', 'v'] as const) {
+    for (const k of ['M', 'V', 'v'] as const) {
       let hi = -1;
       let lo = -1;
+      let top = 0;
+      let low = 0;
       E.x.forEach((x, i) => {
-        if (x < cuts[c - 1] || x > cuts[c]) {
+        // both sides of a node share its x: keep the side that lies in this stretch
+        const inside =
+          i % 2 ? x > cuts[c - 1] + tol && x <= cuts[c] + tol : x >= cuts[c - 1] - tol && x < cuts[c] - tol;
+        if (!inside) {
           return;
         }
-        if (E[k].hiAt[i] >= 0 && (hi < 0 || E[k].hi[i] > E[k].hi[hi])) {
-          hi = i;
+        const a = C[k].hi[i] * stress[i][k];
+        const b = C[k].lo[i] * stress[i][k];
+        if (E[k][up][i] >= 0 && a > top) {
+          top = a;
+          hi = E[k][up][i];
         }
-        if (E[k].loAt[i] >= 0 && (lo < 0 || E[k].lo[i] < E[k].lo[lo])) {
-          lo = i;
+        if (E[k][down][i] >= 0 && b < low) {
+          low = b;
+          lo = E[k][down][i];
         }
       });
-      if (hi >= 0) {
-        found.push(E.places[E[k].hiAt[hi]]);
-      }
-      if (lo >= 0) {
-        found.push(E.places[E[k].loAt[lo]]);
+      for (const at of [hi, lo]) {
+        if (at >= 0) {
+          found.add(at);
+        }
       }
     }
   }
-  return found;
+  return [...found].map((i) => E.places[i]);
 }
 
 /** Says where the train stands. */
@@ -365,7 +389,8 @@ export function movingRuns(m: BeamModel, E?: Envelope): Run[] {
       env = envelope(m, inf, m.opts.movingBoth);
     }
     const seen = new Set<string>();
-    for (const place of [...combineEnvelope(env, R.ok ? R : null, f).places, ...spanPeaks(m, env)]) {
+    const C = combineEnvelope(env, R.ok ? R : null, f);
+    for (const place of [...C.places, ...stretchPeaks(m, env, C, f)]) {
       const key = `${place.dir}|${place.lead.toFixed(3)}`;
       if (!seen.has(key)) {
         seen.add(key);

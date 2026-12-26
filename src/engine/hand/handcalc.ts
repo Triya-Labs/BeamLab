@@ -13,6 +13,7 @@ import { clone } from '../util';
 
 /** Full worked solution for one combination. */
 export function handcalc(m, R, fac, ck) {
+  m = R.m; // the positions the solver used
   const B = [];
   const act = named(R);
   const known = new Map();

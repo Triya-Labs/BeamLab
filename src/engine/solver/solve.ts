@@ -1,9 +1,11 @@
 import { INF, actions, isPoint, spec } from '../model';
 import type { BeamModel, Combo, Solution } from '../types';
+import { fmt } from '../format';
 import { secProblem } from '../section/properties';
 import { axial } from './axial';
 import { determinacy } from './determinacy';
 import { evalAt, summarize } from './results';
+import { snapModel } from './snap';
 import { BANDWIDTH, factor, prepare, restrain } from './stiffness';
 
 interface SolveOptions {
@@ -35,11 +37,25 @@ export function solve(m: BeamModel, fac: Combo['f'] | null, o: SolveOptions = {}
       code: 'length',
     };
   }
+  const snapped = snapModel(m);
+  if (snapped.clash) {
+    const [a, b] = snapped.clash;
+    return {
+      ok: false,
+      err: `Two supports or hinges near x = ${fmt(a, 'len')} are only ${fmt(Math.abs(a - b), 'dim')} apart, which is too close to solve. Put them at the same point, or at least ${fmt(m.L * 1e-4, 'dim')} apart.`,
+      code: 'spacing',
+    };
+  }
+  m = snapped.m;
   const off = new Set<string>();
   const one = m.sups.filter((s) => s.oneWay && isPoint(s));
   let r: Solution | null = null;
   let settled = !one.length || !!o.linear;
-  for (let it = 0; it < 14; it++) {
+  // Changing every wrong support at once is quick but can go round in circles. After a few rounds
+  // change one at a time, always the first wrong one, which cannot repeat itself.
+  const TOGETHER = 10;
+  const rounds = TOGETHER + Math.min(200, 2 ** one.length);
+  for (let it = 0; it < rounds; it++) {
     const det = determinacy(m, o.release, off);
     if (!det.stable) {
       return {
@@ -55,11 +71,14 @@ export function solve(m: BeamModel, fac: Combo['f'] | null, o: SolveOptions = {}
     }
     let chg = false; // compression-only supports: release those in tension, re-seat those penetrated
     for (const s of one) {
+      if (chg && it >= TOGETHER) {
+        break;
+      }
       const q = r.reac.find((z) => z.id === s.id);
       if (!off.has(s.id) && q && q.Fy < -1e-6 * r.scaleF) {
         off.add(s.id);
         chg = true;
-      } else if (off.has(s.id) && it < 10 && evalAt(r, s.x).v < -1e-6 - (s.dy || 0)) {
+      } else if (off.has(s.id) && evalAt(r, s.x).v < -1e-6 - (s.dy || 0)) {
         off.delete(s.id);
         chg = true;
       }
