@@ -2,6 +2,7 @@ import { canBuckleLaterally } from './capacity';
 import type { check } from './check';
 import { fmt, sig } from '../format';
 import { CASES, propsAt, supName } from '../model';
+import { ROW, catalogueStatus } from '../section/catalogue';
 import { secProps } from '../section/properties';
 import { elementM, evalAt } from '../solver/results';
 import { hasTrain, placeText } from '../solver/moving';
@@ -224,7 +225,10 @@ export function warnings(m: BeamModel, runs: Run[], ck?: ReturnType<typeof check
           `Its principal axes are turned ${sig((Math.abs(p.geo.theta) * 180) / Math.PI, 3)}° from the load. Results assume the beam is held so it can only bend vertically.`,
         );
       }
-      if (s.src === 'cat' && s.cat.fl & 4) {
+      if (s.src === 'cat' && !(s.cat.fl & (ROW.checked | ROW.conflict | ROW.guessed))) {
+        add('note', `${s.name}: values not confirmed`, catalogueStatus(s.cat));
+      }
+      if (s.src === 'cat' && s.cat.fl & ROW.conflict) {
         add(
           s.geo ? 'note' : 'warn',
           `${s.name}: catalogue data conflicts`,
@@ -232,7 +236,7 @@ export function warnings(m: BeamModel, runs: Run[], ck?: ReturnType<typeof check
             ? 'Its listed properties do not match its listed dimensions, so Beam Lab is using values computed from the dimensions. Confirm against the mill standard.'
             : 'Its listed properties do not match its listed dimensions. You chose the listed values. Confirm against the mill standard.',
         );
-      } else if (s.src === 'cat' && s.cat.fl & 8) {
+      } else if (s.src === 'cat' && s.cat.fl & ROW.guessed) {
         add(
           'note',
           `${s.name}: missing dimensions`,

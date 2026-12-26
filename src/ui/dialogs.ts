@@ -130,8 +130,11 @@ export function showHelp() {
         </p>
         <p class="small" style="margin:8px 0">
           Not covered: torsion, bending about two axes, second-order (P–Δ) effects, plastic redistribution,
-          connection design, fatigue, and web stiffeners. Catalogue data comes from a legacy PV Elite and
-          CodeCalc set and needs confirming against the current standard.
+          connection design, fatigue, and web stiffeners.
+        </p>
+        <p class="small" style="margin:8px 0">
+          Catalogue sections show whether their values were checked against a current AISC, EN or IS 808
+          table. Check any section marked as not confirmed with the mill before use.
         </p>
         <p class="small" style="margin:8px 0">
           Beam Lab is a design aid. A qualified engineer must review the results before use.

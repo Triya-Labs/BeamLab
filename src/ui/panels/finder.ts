@@ -1,7 +1,7 @@
 import { check } from '../../engine/checks/check';
 import { num, sig, toInput } from '../../engine/format';
 import { parse } from '../../engine/parse';
-import { FAMILY, REGION, fromRow } from '../../engine/section/catalogue';
+import { FAMILY, REGION, ROW, fromRow } from '../../engine/section/catalogue';
 import { hasTrain, movingRuns } from '../../engine/solver/moving';
 import { solve } from '../../engine/solver/solve';
 import { unit } from '../../engine/units';
@@ -24,7 +24,7 @@ export function drawFinder() {
   el.innerHTML = html`<h2>Find the lightest section that passes</h2>
     <p class="help">
       Tries catalogue sections from light to heavy, re-solving the beam for each one. Rows with conflicting
-      catalogue data are skipped.
+      catalogue data, and sizes no longer in the current standard, are skipped.
     </p>
     <div class="bar" style="padding:4px 0 10px">
       <label class="f" style="grid-template-columns:auto auto;min-height:0"
@@ -77,7 +77,7 @@ async function runFinder() {
       (r) =>
         (finderState.reg === '' || r[1] === +finderState.reg) &&
         r[2] === +finderState.fam &&
-        !(r[14] & 12) &&
+        !(r[14] & (ROW.conflict | ROW.guessed | ROW.withdrawn)) &&
         (!finderState.depth || r[3][0] <= finderState.depth),
     )
     .sort((a, b) => a[4] - b[4]);

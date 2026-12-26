@@ -1,5 +1,5 @@
 import { num } from '../../engine/format';
-import { REGION, fromRow } from '../../engine/section/catalogue';
+import { REGION, ROW, fromRow } from '../../engine/section/catalogue';
 import { unit } from '../../engine/units';
 import { esc } from '../../engine/util';
 import { catalogue, rows } from '../catalogue-data';
@@ -23,7 +23,7 @@ const cellValue = (r, c) => (c === 3 ? r[3][0] : r[c]);
 export async function drawCatalogue() {
   const n = $('ct-n');
   if (!rows) {
-    n.textContent = 'Loading 4,923 sections';
+    n.textContent = 'Loading sections';
     try {
       await catalogue();
     } catch {
@@ -72,7 +72,7 @@ export async function drawCatalogue() {
             class="${studio.sec.src === 'cat' && studio.sec.name === r[0] && studio.sec.cat.reg === r[1] ? 'on' : ''}"
           >
             <td>
-              ${esc(r[0])}${r[14] & 12 ? '<span class="fl" title="Catalogue data conflicts with its own dimensions"></span>' : ''}
+              ${esc(r[0])}${r[14] & (ROW.conflict | ROW.guessed) ? '<span class="fl" title="Catalogue data conflicts with its own dimensions"></span>' : ''}
             </td>
             <td class="hs mute">${REGION[r[1]][1]}</td>
             <td>${num(r[3][0], 'dim')}</td>

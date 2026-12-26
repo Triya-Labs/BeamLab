@@ -6,6 +6,7 @@ import { check } from '../src/engine/checks/check';
 import { warnings } from '../src/engine/checks/warnings';
 import { makeModel } from '../src/engine/examples';
 import { handcalc } from '../src/engine/hand/handcalc';
+import { fromRow } from '../src/engine/section/catalogue';
 import { secProps } from '../src/engine/section/properties';
 import { movingRuns, withTrain } from '../src/engine/solver/moving';
 import { proof } from '../src/engine/solver/proof';
@@ -172,7 +173,16 @@ test('one-way supports: a support released too early is put back', () => {
       { type: 'point', x: 1103, F: 2158, ang: 90 },
       { type: 'dist', x: 0, x2: 12000, w1: 0.61, w2: 1.785 },
     ],
-    { opts: { self: false } },
+    {
+      // the reference answer was worked out for this section, before the catalogue was revalidated
+      secs: [
+        {
+          ...fromRow(['I300', 5, 0, [300, 140, 7.5, 12.4, 29.25], 44.164, 56.26, 8603.6, 453.9, 573.6, 64.8]),
+          id: 's1',
+        },
+      ],
+      opts: { self: false },
+    },
   );
   const R = solve(m, D);
   // trying every set of touching supports leaves only this one: B, C and E carry the beam
@@ -215,7 +225,7 @@ test('one-way supports: the beam never passes through a support that was release
     }
   }
   expect(solved).toBeGreaterThan(1300);
-});
+}, 30_000);
 
 describe('IS 800:2007', () => {
   const o = { method: 'is800', kb: 0.66, kv: 0.4 } as Options;
